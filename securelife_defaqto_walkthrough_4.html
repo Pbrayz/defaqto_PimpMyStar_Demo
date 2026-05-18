@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Defaqto Badge Integration — Provider Website Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, serif; background: #f3f4f6; color: #111827; }
+
+  .wiki-page { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+  .wiki-title { font-size: 26px; font-weight: 700; color: #111827; margin-bottom: 0.5rem; }
+  .wiki-intro { font-size: 14px; color: #6b7280; margin-bottom: 1.5rem; line-height: 1.7; max-width: 660px; font-family: Arial, sans-serif; }
+
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #9ca3af; margin-bottom: 0.5rem; font-family: Arial, sans-serif; }
+
+  .callout { background: #eff6ff; border-left: 3px solid #3b82f6; padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin-bottom: 1.5rem; font-size: 13px; color: #1e40af; line-height: 1.6; font-family: Arial, sans-serif; }
+  .callout strong { font-weight: 600; }
+
+  .step-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 1rem; }
+  .step-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #1a3cff; color: #fff; font-size: 11px; font-weight: 600; flex-shrink: 0; font-family: Arial, sans-serif; }
+  .step-text { font-size: 13px; color: #374151; line-height: 1.6; padding-top: 2px; font-family: Arial, sans-serif; }
+  .step-text strong { font-weight: 600; }
+  .future-tag { display: inline-block; background: #f3f4f6; color: #374151; font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 10px; border: 1px solid #d1d5db; margin-left: 6px; vertical-align: middle; }
+
+  .mock-frame-wrapper { position: relative; }
+  .mock-frame { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; margin-bottom: 1rem; box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+
+  .mock-nav { background: #fff; border-bottom: 1px solid #e5e7eb; padding: 0 1.5rem; height: 52px; display: flex; align-items: center; justify-content: space-between; }
+  .mock-logo { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; color: #1a3cff; letter-spacing: -0.01em; font-family: Arial, sans-serif; }
+  .mock-logo svg { width: 22px; height: 22px; }
+  .mock-nav-links { display: flex; gap: 1.5rem; font-size: 13px; color: #6b7280; font-family: Arial, sans-serif; }
+  .mock-cta-btn { background: #1a3cff; color: #fff; border: none; padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: Arial, sans-serif; }
+
+  .mock-hero { background: linear-gradient(135deg, #1a3cff 0%, #2a52ff 60%, #3d6bff 100%); padding: 2.5rem 2rem; text-align: center; }
+  .mock-hero-badge { display: inline-block; background: rgba(255,255,255,0.15); color: #d4dfff; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 12px; border-radius: 20px; margin-bottom: 1rem; font-family: Arial, sans-serif; }
+  .mock-hero h1 { color: #fff; font-size: 28px; font-weight: 700; line-height: 1.2; margin-bottom: 0.75rem; }
+  .mock-hero p { color: #c5d3ff; font-size: 13px; margin-bottom: 1.25rem; max-width: 480px; margin-left: auto; margin-right: auto; font-family: Arial, sans-serif; }
+  .mock-explore-btn { background: #fff; color: #1a3cff; border: none; padding: 10px 24px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: Arial, sans-serif; }
+
+  .mock-section { padding: 2rem 1.5rem; background: #f8f9fc; }
+  .mock-section-title { font-size: 20px; font-weight: 700; color: #111827; text-align: center; margin-bottom: 0.4rem; }
+  .mock-section-sub { font-size: 12px; color: #6b7280; text-align: center; margin-bottom: 1.5rem; font-family: Arial, sans-serif; }
+
+  .plans-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .plan-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.1rem; position: relative; }
+  .plan-card.featured { background: #1a3cff; border-color: #1a3cff; }
+  .plan-card.elite { background: #111827; border-color: #111827; }
+
+  .plan-tier { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: #9ca3af; margin-bottom: 4px; font-family: Arial, sans-serif; }
+  .plan-card.featured .plan-tier { color: #a5b4fc; }
+  .plan-card.elite .plan-tier { color: #6b7280; }
+
+  .plan-name { font-size: 15px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+  .plan-card.featured .plan-name { color: #fff; }
+  .plan-card.elite .plan-name { color: #fff; }
+
+  .plan-price { font-size: 24px; font-weight: 700; color: #1a3cff; margin-bottom: 12px; font-family: Arial, sans-serif; }
+  .plan-price span { font-size: 12px; font-weight: 400; color: #6b7280; }
+  .plan-card.featured .plan-price { color: #fff; }
+  .plan-card.featured .plan-price span { color: #a5b4fc; }
+  .plan-card.elite .plan-price { color: #fff; }
+  .plan-card.elite .plan-price span { color: #6b7280; }
+
+  .popular-tag { background: #f59e0b; color: #fff; font-size: 9px; font-weight: 700; padding: 3px 9px; border-radius: 10px; margin-bottom: 8px; display: inline-block; font-family: Arial, sans-serif; }
+
+  /* Defaqto badge — accurate replica */
+  .defaqto-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1.5px solid #c8c8c8;
+    border-radius: 5px;
+    background: #fff;
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+    overflow: hidden;
+    width: 80px;
+    font-family: Arial, sans-serif;
+  }
+  .defaqto-badge-top {
+    width: 100%;
+    background: #fff;
+    padding: 4px 4px 2px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .defaqto-badge-wordmark {
+    font-size: 13px;
+    font-weight: 900;
+    font-style: normal;
+    color: #1a2e6c;
+    font-family: 'Nunito', 'Varela Round', Arial Rounded MT Bold, Arial, sans-serif;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    text-transform: lowercase;
+  }
+  .defaqto-badge-stars {
+    display: flex;
+    gap: 1px;
+    align-items: center;
+  }
+  .defaqto-badge-stars .s {
+    font-size: 11px;
+    line-height: 1;
+  }
+  .defaqto-badge-stars .s.full { color: #e8820a; }
+  .defaqto-badge-bottom {
+    width: 100%;
+    background: #1a2e6c;
+    padding: 2px 2px;
+    text-align: center;
+  }
+  .defaqto-badge-sub {
+    font-size: 6.5px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-family: Arial, sans-serif;
+    line-height: 1.2;
+  }
+
+  .badge-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .badge-row > div:first-child { display: flex; flex-direction: column; justify-content: flex-start; padding-right: 88px; }
+  .defaqto-badge-anchor { position: absolute; top: 1rem; right: 1rem; z-index: 10; }
+
+  .plan-features { list-style: none; }
+  .plan-features li { font-size: 11px; color: #374151; display: flex; align-items: flex-start; gap: 6px; margin-bottom: 4px; font-family: Arial, sans-serif; }
+  .plan-card.featured .plan-features li { color: #c7d2fe; }
+  .plan-card.elite .plan-features li { color: #9ca3af; }
+  .plan-features li .check { color: #10b981; font-size: 10px; margin-top: 1px; flex-shrink: 0; }
+  .plan-features li .cross { color: #ef4444; font-size: 10px; margin-top: 1px; flex-shrink: 0; }
+  .plan-card.featured .plan-features li .check { color: #a5f3c0; }
+
+  .plan-btn { width: 100%; margin-top: 12px; padding: 8px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; font-family: Arial, sans-serif; }
+  .plan-btn.default { background: #1a3cff; color: #fff; }
+  .plan-btn.featured { background: #fff; color: #1a3cff; }
+  .plan-btn.elite { background: #fff; color: #111827; }
+
+  .tooltip-popup {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 6px;
+    background: #1f2937;
+    color: #f9fafb;
+    border-radius: 10px;
+    padding: 1rem;
+    width: 230px;
+    z-index: 100;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    font-family: Arial, sans-serif;
+  }
+  .tooltip-popup.visible { display: block; }
+  .tooltip-popup h4 { font-size: 13px; font-weight: 700; color: #f9fafb; margin-bottom: 2px; }
+  .tooltip-popup .provider { font-size: 11px; color: #9ca3af; margin-bottom: 8px; }
+  .tooltip-stars { display: flex; gap: 2px; margin-bottom: 10px; }
+  .tooltip-stars .ts { font-size: 14px; }
+  .tooltip-stars .ts.full { color: #f59e0b; }
+  .tooltip-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-bottom: 6px; }
+  .tooltip-row { display: flex; justify-content: space-between; font-size: 11px; color: #d1d5db; padding: 4px 0; border-bottom: 1px solid #374151; }
+  .tooltip-row:last-of-type { border-bottom: none; }
+  .tooltip-row .val { color: #e5e7eb; font-weight: 500; }
+  .tooltip-footer { font-size: 10px; color: #6b7280; margin-top: 10px; font-style: italic; text-align: center; }
+
+  .rating-panel {
+    display: none;
+    position: fixed;
+    top: 0; right: 0;
+    width: 300px;
+    height: 100%;
+    background: #1f2937;
+    color: #f9fafb;
+    overflow-y: auto;
+    z-index: 200;
+    padding: 1.5rem;
+    box-shadow: -4px 0 24px rgba(0,0,0,0.2);
+    font-family: Arial, sans-serif;
+  }
+  .rating-panel.visible { display: block; }
+  .rating-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .rating-panel-title { font-size: 15px; font-weight: 700; color: #f9fafb; }
+  .rating-panel-close { background: none; border: none; color: #9ca3af; cursor: pointer; font-size: 22px; line-height: 1; }
+  .rating-panel-close:hover { color: #f9fafb; }
+  .rp-meta { font-size: 11px; color: #6b7280; margin-bottom: 1rem; }
+  .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.25rem; }
+  .rp-stat { background: #111827; border-radius: 7px; padding: 0.75rem; }
+  .rp-stat-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin-bottom: 4px; }
+  .rp-stat-val { font-size: 15px; font-weight: 700; color: #f9fafb; }
+  .rp-section-title { font-size: 12px; font-weight: 700; color: #f9fafb; margin-bottom: 6px; margin-top: 14px; }
+  .rp-why { font-size: 11px; color: #d1d5db; line-height: 1.6; padding: 10px 12px; background: #111827; border-radius: 7px; margin-bottom: 10px; border-left: 3px solid #f59e0b; }
+  .rp-why span { color: #fbbf24; font-weight: 600; }
+  .rp-feature { padding: 7px 0; border-bottom: 1px solid #374151; }
+  .rp-feature:last-child { border-bottom: none; }
+  .rp-feature-name { font-size: 12px; font-weight: 600; color: #e5e7eb; }
+  .rp-feature-meta { font-size: 10px; color: #6b7280; margin-top: 1px; }
+  .rp-drag { background: #374151; border-radius: 7px; margin-top: 8px; overflow: hidden; }
+  .rp-drag-item { padding: 7px 10px; border-bottom: 1px solid #4b5563; }
+  .rp-drag-item:last-child { border-bottom: none; }
+  .rp-drag-name { font-size: 12px; font-weight: 600; color: #f87171; }
+  .rp-drag-meta { font-size: 10px; color: #6b7280; margin-top: 1px; }
+
+  .annotation { font-size: 12px; color: #9ca3af; margin-top: 0.5rem; font-style: italic; font-family: Arial, sans-serif; text-align: center; }
+
+  .divider { height: 1px; background: #e5e7eb; margin: 2rem 0; }
+
+  .note-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1rem 1.25rem; font-size: 13px; color: #374151; line-height: 1.6; margin-bottom: 1rem; font-family: Arial, sans-serif; }
+  .note-box strong { display: block; margin-bottom: 5px; font-weight: 700; color: #111827; }
+</style>
+</head>
+<body>
+
+<div class="wiki-page">
+
+  <h1 class="wiki-title">Defaqto badge integration — provider website demo</h1>
+  <p class="wiki-intro">This page walks through how the Defaqto star rating badges can be embedded on a provider's product pages — including the hover tooltip (key features) and the click-through rating summary panel. The mockup below is interactive: hover over a badge, then click it.</p>
+
+  <div class="callout">
+    <strong>How to use this demo:</strong> The mockup below is fully interactive. <strong>Hover</strong> over a Defaqto badge to see the key features tooltip. <strong>Click</strong> the badge to open the rating summary panel — showing star band, DNA scores, top features, and what's dragging the rating down.
+  </div>
+
+  <div class="section-label" style="margin-bottom:1rem;">Interaction walkthrough</div>
+
+  <div class="step-row">
+    <span class="step-badge">1</span>
+    <p class="step-text">Each product card displays a <strong>Defaqto "Expert Rated" badge</strong> showing the star band (1–5 stars). The badge is compact and sits alongside the plan name and price. At a glance, customers can compare quality across tiers.</p>
+  </div>
+  <div class="step-row">
+    <span class="step-badge">2</span>
+    <p class="step-text"><strong>Hover the badge</strong> to see a tooltip of key features — currently sourced from the star rating calculation (DNA fields). There's no technical reason the provider couldn't curate this list themselves, choosing the features most commercially relevant to their customers. <span class="future-tag">Provider-editable</span></p>
+  </div>
+  <div class="step-row">
+    <span class="step-badge">3</span>
+    <p class="step-text"><strong>Click the badge</strong> to open the full Defaqto Rating Summary panel — including DNA total, star threshold, strongest features, and the features holding the product back from a higher band. The language here is currently technical and <strong>could be made more customer-friendly</strong>. <span class="future-tag">UX opportunity</span></p>
+  </div>
+
+  <div class="mock-frame-wrapper">
+    <div class="mock-frame">
+
+      <div class="mock-nav">
+        <div class="mock-logo">
+          <svg viewBox="0 0 24 24" fill="#1a3cff"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6l-8-4z"/></svg>
+          SecureLife Direct
+        </div>
+        <div class="mock-nav-links"><span>Products</span><span>Why Us</span><span>Contact</span></div>
+        <button class="mock-cta-btn">Get a Quote</button>
+      </div>
+
+      <div class="mock-hero">
+        <div class="mock-hero-badge">Trusted since 2008</div>
+        <h1>Travel the World<br>With Total Peace of Mind</h1>
+        <p>Straightforward travel insurance plans rated independently by Defaqto — so you can explore with confidence.</p>
+        <button class="mock-explore-btn">Explore Plans</button>
+      </div>
+
+      <div class="mock-section">
+        <div class="mock-section-title">Top Travel Insurance Picks</div>
+        <div class="mock-section-sub">Every plan is independently rated by Defaqto, giving you an honest picture of quality and value.</div>
+
+        <div class="plans-grid">
+
+          <!-- Essential Travel -->
+          <div class="plan-card">
+            <div class="badge-row">
+              <div>
+                <div class="plan-tier">Starter</div>
+                <div class="plan-name">Essential Travel</div>
+              </div>
+              <div class="defaqto-badge-anchor">
+                <div class="defaqto-badge" onmouseenter="showTip('tip-1')" onmouseleave="hideTip('tip-1')" onclick="openPanel('panel-essential')">
+                  <div class="defaqto-badge-top">
+                    <div class="defaqto-badge-wordmark">defaqto</div>
+                    <div class="defaqto-badge-stars">
+                      <span class="s full">★</span>
+                    </div>
+                  </div>
+                  <div class="defaqto-badge-bottom">
+                    <div class="defaqto-badge-sub">EXPERT RATED</div>
+                  </div>
+                </div>
+                <div class="tooltip-popup" id="tip-1">
+                  <h4>Essential Travel</h4>
+                  <p class="provider">SecureLife Direct</p>
+                  <div class="tooltip-stars"><span class="ts full">★</span></div>
+                  <div class="tooltip-section">Key Features</div>
+                  <div class="tooltip-row"><span>Overseas days max</span><span class="val">180</span></div>
+                  <div class="tooltip-row"><span>Benefit limit basis</span><span class="val">per person</span></div>
+                  <div class="tooltip-row"><span>Medical expenses min</span><span class="val">£2,000,000</span></div>
+                  <div class="tooltip-row"><span>Independent travel</span><span class="val">No</span></div>
+                  <div class="tooltip-row"><span>Max trip duration</span><span class="val">31 days</span></div>
+                  <p class="tooltip-footer">Click badge to see rating summary</p>
+                </div>
+              </div>
+            </div>
+            <div class="plan-price">£18<span>/trip</span></div>
+            <ul class="plan-features">
+              <li><span class="check">✓</span> £2m emergency medical cover</li>
+              <li><span class="check">✓</span> Trip cancellation up to £1,500</li>
+              <li><span class="check">✓</span> Baggage cover up to £500</li>
+              <li><span class="cross">✗</span> Winter sports cover</li>
+              <li><span class="cross">✗</span> Adventure activities cover</li>
+            </ul>
+            <button class="plan-btn default">Get Essential Cover</button>
+          </div>
+
+          <!-- Family Explorer -->
+          <div class="plan-card featured">
+            <div class="popular-tag">Most Popular</div>
+            <div class="badge-row">
+              <div>
+                <div class="plan-tier">Family</div>
+                <div class="plan-name">Family Explorer</div>
+              </div>
+              <div class="defaqto-badge-anchor">
+                <div class="defaqto-badge" onmouseenter="showTip('tip-2')" onmouseleave="hideTip('tip-2')" onclick="openPanel('panel-family')" style="border-color:#a0a8c0;">
+                  <div class="defaqto-badge-top">
+                    <div class="defaqto-badge-wordmark">defaqto</div>
+                    <div class="defaqto-badge-stars">
+                      <span class="s full">★</span><span class="s full">★</span><span class="s full">★</span><span class="s full">★</span>
+                    </div>
+                  </div>
+                  <div class="defaqto-badge-bottom">
+                    <div class="defaqto-badge-sub">EXPERT RATED</div>
+                  </div>
+                </div>
+                <div class="tooltip-popup" id="tip-2">
+                  <h4>Family Explorer</h4>
+                  <p class="provider">SecureLife Direct</p>
+                  <div class="tooltip-stars"><span class="ts full">★</span><span class="ts full">★</span><span class="ts full">★</span><span class="ts full">★</span></div>
+                  <div class="tooltip-section">Key Features</div>
+                  <div class="tooltip-row"><span>Overseas days max</span><span class="val">365</span></div>
+                  <div class="tooltip-row"><span>Benefit limit basis</span><span class="val">per person</span></div>
+                  <div class="tooltip-row"><span>Medical expenses min</span><span class="val">£5,000,000</span></div>
+                  <div class="tooltip-row"><span>Independent travel</span><span class="val">All insured</span></div>
+                  <div class="tooltip-row"><span>Max trip duration</span><span class="val">ns</span></div>
+                  <p class="tooltip-footer">Click badge to see rating summary</p>
+                </div>
+              </div>
+            </div>
+            <div class="plan-price">£42<span>/trip</span></div>
+            <ul class="plan-features">
+              <li><span class="check" style="color:#a5f3c0;">✓</span> £10m emergency medical cover</li>
+              <li><span class="check" style="color:#a5f3c0;">✓</span> Trip cancellation up to £5,000</li>
+              <li><span class="check" style="color:#a5f3c0;">✓</span> Baggage cover up to £2,000</li>
+              <li><span class="check" style="color:#a5f3c0;">✓</span> Winter sports cover included</li>
+              <li><span class="cross" style="color:#fca5a5;">✗</span> Adventure activities cover</li>
+            </ul>
+            <button class="plan-btn featured">Get Family Explorer</button>
+          </div>
+
+          <!-- Global Adventurer -->
+          <div class="plan-card elite">
+            <div class="badge-row">
+              <div>
+                <div class="plan-tier">Elite</div>
+                <div class="plan-name">Global Adventurer</div>
+              </div>
+              <div class="defaqto-badge-anchor">
+                <div class="defaqto-badge" onmouseenter="showTip('tip-3')" onmouseleave="hideTip('tip-3')" onclick="openPanel('panel-global')" style="border-color:#a0a8c0;">
+                  <div class="defaqto-badge-top">
+                    <div class="defaqto-badge-wordmark">defaqto</div>
+                    <div class="defaqto-badge-stars">
+                      <span class="s full">★</span><span class="s full">★</span><span class="s full">★</span><span class="s full">★</span><span class="s full">★</span>
+                    </div>
+                  </div>
+                  <div class="defaqto-badge-bottom">
+                    <div class="defaqto-badge-sub">EXPERT RATED</div>
+                  </div>
+                </div>
+                <div class="tooltip-popup" id="tip-3">
+                  <h4>Global Adventurer</h4>
+                  <p class="provider">SecureLife Direct</p>
+                  <div class="tooltip-stars"><span class="ts full">★</span><span class="ts full">★</span><span class="ts full">★</span><span class="ts full">★</span><span class="ts full">★</span></div>
+                  <div class="tooltip-section">Key Features</div>
+                  <div class="tooltip-row"><span>Overseas days max</span><span class="val">365</span></div>
+                  <div class="tooltip-row"><span>Benefit limit basis</span><span class="val">per person</span></div>
+                  <div class="tooltip-row"><span>Medical expenses min</span><span class="val">Unlimited</span></div>
+                  <div class="tooltip-row"><span>Independent travel</span><span class="val">All insured</span></div>
+                  <div class="tooltip-row"><span>Baggage sum insured</span><span class="val">£5,000</span></div>
+                  <p class="tooltip-footer">Click badge to see rating summary</p>
+                </div>
+              </div>
+            </div>
+            <div class="plan-price">£79<span>/trip</span></div>
+            <ul class="plan-features">
+              <li><span class="check" style="color:#10b981;">✓</span> Unlimited emergency medical cover</li>
+              <li><span class="check" style="color:#10b981;">✓</span> Trip cancellation up to £15,000</li>
+              <li><span class="check" style="color:#10b981;">✓</span> Baggage cover up to £5,000</li>
+              <li><span class="check" style="color:#10b981;">✓</span> Winter sports cover included</li>
+              <li><span class="check" style="color:#10b981;">✓</span> Adventure activities included</li>
+            </ul>
+            <button class="plan-btn elite">Get Global Adventurer</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating panel: Essential -->
+    <div class="rating-panel" id="panel-essential">
+      <div class="rating-panel-header">
+        <span class="rating-panel-title">Defaqto Rating Summary</span>
+        <button class="rating-panel-close" onclick="closePanel('panel-essential')">×</button>
+      </div>
+      <p style="font-size:15px; font-weight:700; color:#f9fafb; margin-bottom:2px;">Travel Insurance</p>
+      <p class="rp-meta">ABTA | Product ID 120034</p>
+      <div class="rp-grid">
+        <div class="rp-stat"><div class="rp-stat-label">Awarded</div><div class="rp-stat-val">1 of 5 stars</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">Total DNA</div><div class="rp-stat-val">92</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">Threshold</div><div class="rp-stat-val">130</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">DNA Band</div><div class="rp-stat-val">1 star</div></div>
+      </div>
+      <div class="rp-section-title" style="color:#fbbf24;">Why not higher stars?</div>
+      <div class="rp-why">This product's overall DNA score of <span>92</span> falls below the 2-star threshold of 130. The main gaps are limited overseas trip duration, no independent travel cover, and a lower medical expenses sum insured compared to higher-rated products.</div>
+      <div class="rp-section-title">Top 5 strongest features</div>
+      <div class="rp-feature"><div class="rp-feature-name">Benefit Limit Basis</div><div class="rp-feature-meta">Value: per person | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Medical Expenses Min Sum Insured</div><div class="rp-feature-meta">Value: 2,000,000 | DNA: 4</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Overseas Funeral Costs</div><div class="rp-feature-meta">Value: up to medical si | DNA: 4</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Trip Cancellation</div><div class="rp-feature-meta">Value: £1,500 | DNA: 3</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Remains Transportation</div><div class="rp-feature-meta">Value: included | DNA: 3</div></div>
+      <div class="rp-section-title" style="color:#f87171;">Features dragging the score down</div>
+      <div class="rp-drag">
+        <div class="rp-drag-item"><div class="rp-drag-name">Independent Travel</div><div class="rp-drag-meta">Value: No | DNA: 0</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">Parametric – Flight Delay</div><div class="rp-drag-meta">Value: No | DNA: 1</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">Overseas Days Maximum</div><div class="rp-drag-meta">Value: 180 | DNA: 2</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">Scheduled Airline Failure</div><div class="rp-drag-meta">Value: £0 | DNA: 1</div></div>
+      </div>
+    </div>
+
+    <!-- Rating panel: Family Explorer -->
+    <div class="rating-panel" id="panel-family">
+      <div class="rating-panel-header">
+        <span class="rating-panel-title">Defaqto Rating Summary</span>
+        <button class="rating-panel-close" onclick="closePanel('panel-family')">×</button>
+      </div>
+      <p style="font-size:15px; font-weight:700; color:#f9fafb; margin-bottom:2px;">Travel Insurance</p>
+      <p class="rp-meta">ABTA | Product ID 490010</p>
+      <div class="rp-grid">
+        <div class="rp-stat"><div class="rp-stat-label">Awarded</div><div class="rp-stat-val">4 of 5 stars</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">Total DNA</div><div class="rp-stat-val">188</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">Threshold</div><div class="rp-stat-val">179</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">DNA Band</div><div class="rp-stat-val">4 stars</div></div>
+      </div>
+      <div class="rp-section-title" style="color:#fbbf24;">Why not 5 stars?</div>
+      <div class="rp-why">This product scores <span>188</span> DNA — just above the 4-star threshold of 179. To reach 5 stars it needs: Minimum Excess value ≥ 150 (DNA 2), and a DNA score ≥ 3 on parametric benefits. These two gaps are holding back an otherwise strong product.</div>
+      <div class="rp-section-title">Top 5 strongest features</div>
+      <div class="rp-feature"><div class="rp-feature-name">Independent Travel</div><div class="rp-feature-meta">Value: all insured persons | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Overseas Days Maximum</div><div class="rp-feature-meta">Value: 365 | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Benefit Limit Basis</div><div class="rp-feature-meta">Value: per person | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Medical Expenses Min Sum Insured</div><div class="rp-feature-meta">Value: 5,000,000 | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Overseas Funeral Costs</div><div class="rp-feature-meta">Value: up to medical si | DNA: 5</div></div>
+      <div class="rp-section-title" style="color:#f87171;">Features dragging the score down</div>
+      <div class="rp-drag">
+        <div class="rp-drag-item"><div class="rp-drag-name">Parametric – Flight Delay</div><div class="rp-drag-meta">Value: No | DNA: 1</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">Parametric – Baggage Delay</div><div class="rp-drag-meta">Value: na | DNA: 0</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">Scheduled Airline Failure Max Sum Insured</div><div class="rp-drag-meta">Value: £0 | DNA: 1</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">GP Access – Excess Waived</div><div class="rp-drag-meta">Value: No | DNA: 1</div></div>
+      </div>
+    </div>
+
+    <!-- Rating panel: Global Adventurer -->
+    <div class="rating-panel" id="panel-global">
+      <div class="rating-panel-header">
+        <span class="rating-panel-title">Defaqto Rating Summary</span>
+        <button class="rating-panel-close" onclick="closePanel('panel-global')">×</button>
+      </div>
+      <p style="font-size:15px; font-weight:700; color:#f9fafb; margin-bottom:2px;">Travel Insurance</p>
+      <p class="rp-meta">ABTA | Product ID 780055</p>
+      <div class="rp-grid">
+        <div class="rp-stat"><div class="rp-stat-label">Awarded</div><div class="rp-stat-val">5 of 5 stars</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">Total DNA</div><div class="rp-stat-val">231</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">Threshold</div><div class="rp-stat-val">210</div></div>
+        <div class="rp-stat"><div class="rp-stat-label">DNA Band</div><div class="rp-stat-val">5 stars</div></div>
+      </div>
+      <div class="rp-section-title" style="color:#34d399;">5-star product</div>
+      <div class="rp-why" style="border-left-color:#34d399;">This product meets all criteria for a <span style="color:#34d399;">5-star</span> rating. With a DNA score of <span>231</span> against a threshold of 210, it offers market-leading breadth of cover across all key feature areas.</div>
+      <div class="rp-section-title">Top 5 strongest features</div>
+      <div class="rp-feature"><div class="rp-feature-name">Medical Expenses – Unlimited</div><div class="rp-feature-meta">Value: unlimited | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Independent Travel</div><div class="rp-feature-meta">Value: all insured persons | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Adventure Activities Cover</div><div class="rp-feature-meta">Value: included | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Overseas Days Maximum</div><div class="rp-feature-meta">Value: 365 | DNA: 5</div></div>
+      <div class="rp-feature"><div class="rp-feature-name">Trip Cancellation Max Sum Insured</div><div class="rp-feature-meta">Value: £15,000 | DNA: 5</div></div>
+      <div class="rp-section-title" style="color:#f87171;">Minor gaps</div>
+      <div class="rp-drag">
+        <div class="rp-drag-item"><div class="rp-drag-name">Parametric – Baggage Delay</div><div class="rp-drag-meta">Value: 4h delay | DNA: 3</div></div>
+        <div class="rp-drag-item"><div class="rp-drag-name">GP Access – Excess Waived</div><div class="rp-drag-meta">Value: No | DNA: 1</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <p class="annotation">↑ Interactive mockup — hover badges for key features, click for full rating summary</p>
+
+  <div class="divider"></div>
+
+  <div class="section-label" style="margin-bottom:1rem;">Discussion notes</div>
+
+  <div class="note-box">
+    <strong>Hover tooltip — key features</strong>
+    Currently the features shown come from the star rating calculation (DNA fields). There's no technical reason the provider couldn't curate this list themselves — choosing the 5–6 features most commercially relevant to their customers, rather than purely the highest-DNA fields. This would give providers more control over the narrative while preserving the Defaqto badge's independence.
+  </div>
+
+  <div class="note-box">
+    <strong>Click panel — rating summary language</strong>
+    The current panel surfaces raw calculation data: DNA scores, thresholds, field names from BigQuery. For a consumer-facing panel this language could be significantly softened — e.g. "Minimum Excess value 150, DNA 2" becomes "Lower excess option — some policies offer a reduced excess, which we reward." The underlying data stays the same; only the presentation changes.
+  </div>
+
+  <div class="note-box">
+    <strong>5-star products</strong>
+    For products that already hold 5 stars, the "why not 5 stars?" section should be replaced with a positive framing — confirming the product meets all rating criteria and calling out its strongest areas. The Global Adventurer card above demos this.
+  </div>
+
+</div>
+
+<script>
+  function showTip(id) {
+    document.getElementById(id).classList.add('visible');
+  }
+  function hideTip(id) {
+    document.getElementById(id).classList.remove('visible');
+  }
+  function openPanel(id) {
+    document.querySelectorAll('.rating-panel').forEach(function(p) {
+      p.classList.remove('visible');
+    });
+    document.getElementById(id).classList.add('visible');
+  }
+  function closePanel(id) {
+    document.getElementById(id).classList.remove('visible');
+  }
+</script>
+
+</body>
+</html>
